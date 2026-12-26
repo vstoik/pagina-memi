@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#15191f">
+  <meta name="theme-color" content="#2a1e33">
   <meta name="description" content="Acceso rápido al panel y al catálogo de MEMI.">
   <title>MEMI</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -13,7 +13,7 @@
     body {
       margin: 0; min-height: 100vh; padding: 24px;
       display: grid; place-items: center;
-      background: radial-gradient(circle at top, #263344 0, #15191f 55%);
+      background: radial-gradient(circle at top, #4b3260 0, #2a1e33 55%);
       color: #fff; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
     }
     main { width: min(100%, 390px); }
@@ -21,7 +21,7 @@
     .logo {
       width: 76px; height: 76px; margin: 0 auto 14px;
       display: grid; place-items: center; border-radius: 23px;
-      background: #2459c5; font-size: 39px; font-weight: 900;
+      background: #7b45b0; font-size: 39px; font-weight: 900;
       box-shadow: 0 12px 32px #0005;
     }
     h1 { margin: 0; font-size: 34px; letter-spacing: 3px; }
@@ -35,8 +35,8 @@
       transition: transform .15s ease, filter .15s ease;
     }
     a.action:active { transform: scale(.98); filter: brightness(.94); }
-    .upload { background: #2459c5; }
-    .shop { background: #237c55; }
+    .upload { background: #7b45b0; }
+    .shop { background: #a23f94; }
     .symbol { font-size: 34px; width: 48px; text-align: center; }
     .copy { flex: 1; }
     .copy strong { display: block; font-size: 20px; letter-spacing: .7px; }
@@ -54,17 +54,17 @@
 <body>
   <main>
     <header>
-      <div class="logo" aria-hidden="true">M</div>
+      <img class="logo" src="icons/icon-192.png" alt="">
       <h1>MEMI</h1>
       <p>Tu negocio, siempre a mano</p>
     </header>
     <section class="actions" aria-label="Accesos">
-      <a class="action upload" href="https://santi-villagood.github.io/pagina-memi/admin.html">
+      <a class="action upload" href="./admin.html">
         <span class="symbol" aria-hidden="true">⬆</span>
         <span class="copy"><strong>SUBIR</strong><small>Agregar o editar productos</small></span>
         <span class="arrow" aria-hidden="true">›</span>
       </a>
-      <a class="action shop" href="https://santi-villagood.github.io/pagina-memi/">
+      <a class="action shop" href="./">
         <span class="symbol" aria-hidden="true">▣</span>
         <span class="copy"><strong>NEGOCIO</strong><small>Ver tu página y catálogo</small></span>
         <span class="arrow" aria-hidden="true">›</span>
