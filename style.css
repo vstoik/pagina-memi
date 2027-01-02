@@ -118,7 +118,9 @@ input,select,textarea{font:inherit;padding:.55rem;border:1px solid #9fb2ad;borde
 .cb button{font:inherit;font-size:.85rem;border:1px solid var(--ink);background:#fff;border-radius:99px;padding:.2rem .7rem;cursor:pointer}
 
 #cw{height:55vh;margin-bottom:.6rem}
-#cw img{max-width:100%}
+#cw img{max-width:100%;max-height:none;border-radius:0;background:none}
+/* En la tienda la foto se ve entera, sea cual sea su forma */
+.card img{object-fit:contain;background:#f6f1fa}
 
 #wa{position:fixed;right:.8rem;bottom:max(.8rem,env(safe-area-inset-bottom));z-index:5;width:3.4rem;height:3.4rem;border-radius:50%;background:#189e50;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
 #wa svg{width:1.9rem;height:1.9rem}
@@ -311,3 +313,20 @@ header.site-header::after{content:"";position:absolute;left:0;right:0;bottom:0;h
 .aviso{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem 1rem;z-index:9}
 .aviso:empty{display:none}
 .legal{max-width:44rem}
+
+/* ---------- Precios por tamaño y calculadora ---------- */
+.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.vr{border:1px solid var(--line);border-radius:10px;display:grid;gap:.7rem;margin:0;min-width:0}
+.vr legend{font-weight:600}
+.vrow{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end;border-bottom:1px solid var(--line);padding-bottom:.7rem}
+#pa:read-only{background:var(--bg)}
+.sizes summary{cursor:pointer;font-weight:600;color:var(--teal);padding:.5rem 0}
+.sgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:.4rem;align-items:center}
+.sgrid .btn{margin:0;padding:.45rem .3rem}
+#calc h2{margin:0;font-size:1.2rem}
+.hint{margin:0;font-size:.85rem;color:#6b5a6e}
+.cols{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end}
+#cres{margin:0}
+#cres div{display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--line)}
+#cres dd{margin:0;font-weight:600}
+#cres div:last-child{font-size:1.4rem;font-weight:800;color:var(--teal)}

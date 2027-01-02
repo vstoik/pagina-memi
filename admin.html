@@ -12,6 +12,8 @@
 <div class="wrap">
 <form class="f" id="login"><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Contraseña<input id="pw" type="password" required autocomplete="current-password"></label><label style="display:flex;gap:.5rem;font-weight:400"><input type="checkbox" style="width:auto" onchange="pw.type=this.checked?'text':'password'">Mostrar contraseña</label><button class="btn">Entrar</button></form>
 <div id="panel" hidden>
+<nav class="tabs"><button type="button" class="chip" data-tab="tp" aria-pressed="true">Piezas</button><button type="button" class="chip" data-tab="tc" aria-pressed="false">Calculadora</button></nav>
+<div id="tp">
 <div id="bn"></div>
 <form class="f" id="form">
 <h2 id="ft" style="margin:0">Nueva pieza</h2>
@@ -20,6 +22,7 @@
 <label>Categorías (separadas por coma)<input id="ca" placeholder="Ej: Marvel, Disfraces"></label>
 <div class="cb" id="cb" aria-label="Categorías existentes"></div>
 <label>Precio en pesos ($)<input id="pa" type="number" min="0" step="1" required inputmode="numeric"></label>
+<fieldset class="vr"><legend>Precios por tamaño (opcional)</legend><div id="vr"></div><button type="button" class="btn alt" id="addv">Agregar tamaño</button></fieldset>
 <label>Fotos (podés elegir varias; la primera es la portada)<input id="fo" type="file" accept="image/*" multiple></label>
 <div class="th" id="th"></div>
 <button class="btn" id="save">Guardar pieza</button><button type="button" class="btn alt" id="cancel" hidden>Cancelar edición</button>
@@ -27,8 +30,12 @@
 <p class="msg aviso" id="msg" role="status"></p>
 <form class="f" id="rf"><label>Cotización manual (pesos por dólar), se usa solo si falla la consulta automática<input id="rt" required type="number" min="1" step="0.01" inputmode="decimal"></label><button class="btn alt">Guardar cotización</button></form>
 <h2>Mis piezas</h2><input id="bus" type="search" placeholder="Buscar pieza..." aria-label="Buscar pieza"><div id="list"></div>
+</div>
+<div id="tc" hidden>
+<form class="f" id="calc"><h2>Gastos fijos</h2><p class="hint">Se guardan solos.</p><div class="cols"><label>Precio del kilo de filamento ($)<input id="c_kg" type="number" min="0" step="any" inputmode="decimal" value="20000"></label><label>Precio del kWh ($)<input id="c_kwh" type="number" min="0" step="any" inputmode="decimal" value="140"></label><label>Consumo de la Bambu Lab A1 (W)<input id="c_w" type="number" min="0" step="any" inputmode="decimal" value="120"></label><label>Margen de error (%)<input id="c_err" type="number" min="0" step="any" inputmode="decimal" value="10"></label><label>Multiplicador de ganancia<input id="c_mul" type="number" min="0" step="any" inputmode="decimal" value="2"></label></div><p class="hint" id="csave" role="status"></p><h2>Tu pieza</h2><div class="cols"><label>Horas<input id="c_h" type="number" min="0" step="any" inputmode="decimal" value=""></label><label>Minutos<input id="c_m" type="number" min="0" step="any" inputmode="decimal" value=""></label><label>Gramos de filamento<input id="c_g" type="number" min="0" step="any" inputmode="decimal" value=""></label><label>Insumos ($)<input id="c_ins" type="number" min="0" step="any" inputmode="decimal" value=""></label><label>Diseño de la pieza ($)<input id="c_dis" type="number" min="0" step="any" inputmode="decimal" value=""></label></div><dl id="cres" aria-live="polite"></dl><button type="button" class="btn" id="cuse">Usar como precio de una pieza</button><button type="button" class="btn alt" id="cclr">Limpiar pieza</button></form>
+</div>
 <button class="btn alt" id="out" style="margin-top:1rem">Salir</button>
 </div></div>
-<dialog id="cr"><h2 style="margin-top:0">Recortá y girá la foto</h2><div id="cw"><img id="ci" alt="Foto a recortar"></div>
+<dialog id="cr"><h2 style="margin-top:0">Recortá y girá la foto</h2><div class="cb" style="margin-bottom:.6rem"><button type="button" class="chip" data-ratio="free">Foto entera / libre</button><button type="button" class="chip" data-ratio="1">Cuadrada</button><button type="button" class="chip" data-ratio="0.75">Vertical 3:4</button><button type="button" class="chip" data-ratio="1.3333">Horizontal 4:3</button></div><div id="cw"><img id="ci" alt="Foto a recortar"></div>
 <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn alt" data-rot="-90">Girar a la izquierda</button><button type="button" class="btn alt" data-rot="90">Girar a la derecha</button><button type="button" class="btn" data-use="1">Usar esta foto</button><button type="button" class="btn alt" data-skip="1">Omitir</button><button type="button" class="btn alt" data-cancel="1">Cancelar todas</button></div></dialog>
-<script src="js/admin.js"></script></body></html>
+<script src="js/admin.js"></script><script src="js/calc.js"></script></body></html>
