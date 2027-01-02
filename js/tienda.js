@@ -5,7 +5,19 @@ $('#wa').href='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent('Hola! T
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const ARS=p=>p.price_ars!=null?+p.price_ars:Math.round(p.price_usd*rate/100)*100;
-const pr=p=>`<span class="ars">${fm(ARS(p))}</span>`;
+const hasV=p=>!!p.variants?.length;
+const pr=p=>`<span class="ars">${hasV(p)?'Desde ':''}${fm(ARS(p))}</span>`;
+/* Clave del carrito: "id" o "id|tamaño|0 sin pintar / 1 pintada" */
+function line(k){
+  const [id,size,c]=k.split('|'),p=items.find(x=>x.id===id);if(!p)return null;
+  if(size===undefined)return hasV(p)?null:{title:p.title,price:ARS(p)};
+  const v=p.variants?.find(x=>x.size===size),price=v&&(c==='1'?v.painted:v.plain);
+  return price?{title:`${p.title} (${size}, ${c==='1'?'pintada':'sin pintar'})`,price:+price}:null
+}
+function sizes(p){
+  const cell=(v,c)=>{const n=c?v.painted:v.plain;return n?`<button type="button" class="btn alt" data-add="${esc(p.id+'|'+v.size+'|'+c)}" aria-label="Agregar ${esc(v.size)} ${c?'pintada':'sin pintar'}, ${fm(n)}">${fm(n)} +</button>`:'<span>—</span>'};
+  return `<details class="sizes"><summary>Ver precios por tamaño</summary><p>Tocá un precio para agregarlo al pedido.</p><div class="sgrid"><b>Tamaño</b><b>Sin pintar</b><b>Pintada</b>${p.variants.map(v=>`<span>${esc(v.size)}</span>${cell(v,0)}${cell(v,1)}`).join('')}</div></details>`
+}
 function save(){try{localStorage.setItem('memi-cart',JSON.stringify({cart,memo}))}catch(e){}}
 
 /* Búsqueda: ignora mayúsculas y acentos; busca en nombre y categorías (no en la descripción) */
@@ -41,7 +53,7 @@ async function init(){
   const names=new Map();
   for(const p of items)p.categories=[...new Set((p.categories||[]).map(c=>{c=c.trim().replace(/\.+$/,'');const k=norm(c);if(!names.has(k))names.set(k,c);return names.get(k)}))];
   if(error){$('#grid').innerHTML='<p>No se pudieron cargar las piezas. Detalle: '+esc(error.message)+'</p>';return}
-  for(const k of Object.keys(cart))if(!items.some(p=>p.id===k))delete cart[k];
+  for(const k of Object.keys(cart))if(!line(k))delete cart[k];
 
   $('#note').innerHTML='Gracias por tu visita, esperamos tu pedido. Cualquier consulta, mandanos por <a href="https://wa.me/'+CFG.whatsapp+'" target="_blank" rel="noopener">WhatsApp</a> 🫶';
   buildStories();
@@ -73,7 +85,7 @@ function render(){
 
   /* Grilla */
   if(list.length){
-    $('#grid').innerHTML=list.map((p,i)=>`<article class="card" tabindex="0" data-id="${p.id}"><img ${i<4?'':'loading="lazy"'} src="${esc(p.photos[0])}" alt="${esc(p.title)}"><div class="b"><h3>${esc(p.title)}</h3><span class="tag">${esc(p.categories.join(' · '))}</span><p class="pr">${pr(p)}</p><button class="btn" data-add="${p.id}">Agregar</button></div></article>`).join('')
+    $('#grid').innerHTML=list.map((p,i)=>`<article class="card" tabindex="0" data-id="${p.id}"><img ${i<4?'':'loading="lazy"'} src="${esc(p.photos[0])}" alt="${esc(p.title)}"><div class="b"><h3>${esc(p.title)}</h3><span class="tag">${esc(p.categories.join(' · '))}</span><p class="pr">${pr(p)}</p>${hasV(p)?'<button class="btn">Ver precios</button>':`<button class="btn" data-add="${p.id}">Agregar</button>`}</div></article>`).join('')
   }else if(term){
     $('#grid').innerHTML=`<div class="empty"><p>No encontramos nada con ‘${esc(term)}’${cat?' en '+esc(cat):''}</p><button class="btn" data-rmq="1">Limpiar búsqueda</button></div>`
   }else{
@@ -129,7 +141,7 @@ let detailPushed=false,cpTimer;
 const urlWith=id=>{const u=new URL(location.href);if(id)u.searchParams.set('p',id);else u.searchParams.delete('p');return u};
 
 function detail(id,push=true){const p=items.find(x=>x.id===id);if(!p)return;
-  $('#dd').innerHTML=`<button class="cerrar" data-close="1" aria-label="Cerrar">×</button><img id="big" src="${esc(p.photos[0])}" alt="${esc(p.title)}">${p.photos.length>1?'<div class="th">'+p.photos.map(u=>`<img src="${esc(u)}" data-big="${esc(u)}" alt="Foto de ${esc(p.title)}">`).join('')+'</div>':''}<h2>${esc(p.title)}</h2><span class="tag">${esc(p.categories.join(' · '))}</span><p style="white-space:pre-line">${esc(p.description)}</p><p class="pr">${pr(p)}</p><div class="dact"><button class="btn" data-add="${p.id}">Agregar al pedido</button><button class="btn alt" data-copy="${p.id}">Copiar link</button><button class="btn alt" data-close="1">Cerrar</button></div><p class="copied" id="cpmsg" role="status" aria-live="polite"></p>`;
+  $('#dd').innerHTML=`<button class="cerrar" data-close="1" aria-label="Cerrar">×</button><img id="big" src="${esc(p.photos[0])}" alt="${esc(p.title)}">${p.photos.length>1?'<div class="th">'+p.photos.map(u=>`<img src="${esc(u)}" data-big="${esc(u)}" alt="Foto de ${esc(p.title)}">`).join('')+'</div>':''}<h2>${esc(p.title)}</h2><span class="tag">${esc(p.categories.join(' · '))}</span><p style="white-space:pre-line">${esc(p.description)}</p><p class="pr">${pr(p)}</p>${hasV(p)?sizes(p):''}<div class="dact">${hasV(p)?'':`<button class="btn" data-add="${p.id}">Agregar al pedido</button>`}<button class="btn alt" data-copy="${p.id}">Copiar link</button><button class="btn alt" data-close="1">Cerrar</button></div><p class="copied" id="cpmsg" role="status" aria-live="polite"></p>`;
   if(!$('#dd').open)$('#dd').showModal();
   if(push){try{history.pushState({p:id},'',urlWith(id));detailPushed=true}catch(e){}}
 }
@@ -165,14 +177,14 @@ async function copyLink(id){
 }
 
 function cartView(){
-  const ids=Object.keys(cart).filter(i=>cart[i]>0),tot=ids.reduce((a,i)=>a+cart[i]*ARS(items.find(p=>p.id===i)),0);
-  $('#cd').innerHTML=`<h2>Mi pedido</h2>`+(ids.length?ids.map(i=>{const p=items.find(x=>x.id===i);return `<div class="row"><span>${esc(p.title)}<br><small>${fm(ARS(p))} c/u</small></span><span class="q"><button data-m="${i}" aria-label="Quitar uno">-</button> ${cart[i]} <button data-p="${i}" aria-label="Agregar uno">+</button></span></div>`}).join('')+`<label>Detalles de tu pedido (opcional)<textarea id="nt" rows="3" placeholder="Ej: nombre para el cuadro, colores, tamaño...">${esc(memo)}</textarea></label><p class="pr">Total: ${fm(tot)}</p><p class="note" style="margin:0 0 .6rem">El precio final se confirma por WhatsApp.</p><button class="btn" data-send="1">Enviar pedido por WhatsApp</button> <button class="btn alt" data-empty="1">Vaciar</button> `:'<p>Todavía no agregaste nada. Tocá "Agregar" en las piezas que te gusten.</p>')+`<button class="btn alt" data-close="1">Cerrar</button>`;
+  const ids=Object.keys(cart).filter(i=>cart[i]>0),tot=ids.reduce((a,i)=>a+cart[i]*line(i).price,0);
+  $('#cd').innerHTML=`<h2>Mi pedido</h2>`+(ids.length?ids.map(i=>{const p=line(i);return `<div class="row"><span>${esc(p.title)}<br><small>${fm(p.price)} c/u</small></span><span class="q"><button data-m="${esc(i)}" aria-label="Quitar uno">-</button> ${cart[i]} <button data-p="${esc(i)}" aria-label="Agregar uno">+</button></span></div>`}).join('')+`<label>Detalles de tu pedido (opcional)<textarea id="nt" rows="3" placeholder="Ej: nombre para el cuadro, colores, tamaño...">${esc(memo)}</textarea></label><p class="pr">Total: ${fm(tot)}</p><p class="note" style="margin:0 0 .6rem">El precio final se confirma por WhatsApp.</p><button class="btn" data-send="1">Enviar pedido por WhatsApp</button> <button class="btn alt" data-empty="1">Vaciar</button> `:'<p>Todavía no agregaste nada. Tocá "Agregar" en las piezas que te gusten.</p>')+`<button class="btn alt" data-close="1">Cerrar</button>`;
   if(!$('#cd').open)$('#cd').showModal()
 }
 
 function send(){
   const ids=Object.keys(cart).filter(i=>cart[i]>0);let tot=0;
-  const lines=ids.map(i=>{const p=items.find(x=>x.id===i);tot+=cart[i]*ARS(p);return `- ${cart[i]} x ${p.title} (${fm(ARS(p))})`});
+  const lines=ids.map(i=>{const p=line(i);tot+=cart[i]*p.price;return `- ${cart[i]} x ${p.title} (${fm(p.price)})`});
   const msg=`Hola! Quiero hacer este pedido:\n${lines.join('\n')}\nTotal: ${fm(tot)}${memo.trim()?`\nDetalles: ${memo.trim()}`:''}\nGracias!`;
   window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank')
 }
